@@ -205,10 +205,13 @@ $(function () {
     let currentLang = localStorage.getItem('rac-lang') || detectBrowserLang();
 
     function detectBrowserLang() {
-        const browserLang = (navigator.language || navigator.userLanguage || '').toLowerCase();
-        if (browserLang.startsWith('en')) return 'en';
-        if (browserLang.startsWith('eo')) return 'eo';
-        return 'ja'; // Fallback
+        for (const preference of navigator.languages || [navigator.language]) {
+      const locale = String(preference).toLowerCase();
+      const base = locale.split('-')[0];
+      const key = base === 'zh' ? (/^zh-(?:hant|tw|hk|mo)(?:-|$)/.test(locale) ? 'zh-Hant' : 'zh-Hans') : base;
+      if (['ja', ...["en", "ar", "zh-Hans", "zh-Hant", "ko", "es", "eo"]].includes(key)) return key;
+    }
+    return 'ja';
     }
 
     /* ==========================================
@@ -230,9 +233,8 @@ $(function () {
         // 1. Fixed UI Translations
         $('[data-lang-key]').each(function () {
             const key = $(this).attr('data-lang-key');
-            if (uiTranslations[lang] && uiTranslations[lang][key]) {
-                $(this).html(uiTranslations[lang][key]);
-            }
+            const text = (uiTranslations[lang] || uiTranslations.ja)[key];
+            if (text) $(this).html(text);
         });
 
         // 2. Inline Markdown Render
@@ -272,6 +274,7 @@ $(function () {
                                 <option value="ja">日本語</option>
                                 <option value="en">English</option>
                                 <option value="eo">Esperanto</option>
+                                <option value="ar" lang="ar" dir="rtl">العربية</option><option value="zh-Hans" lang="zh-Hans" dir="ltr">简体中文</option><option value="zh-Hant" lang="zh-Hant" dir="ltr">繁體中文</option><option value="ko" lang="ko" dir="ltr">한국어</option><option value="es" lang="es" dir="ltr">Español</option>
                             </select>
                         </div>
                     </div>
